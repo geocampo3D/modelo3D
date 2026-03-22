@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>Modelo de Mapa 3D</title>
+<meta name="viewport" content="width=device-width, user-scalable=no, minimum-scale=1.0, maximum-scale=1.0">
+<base target="_blank">
+<link rel="stylesheet" type="text/css" href="./Qgis2threejs.css">
+<style type="text/css">
+#popup, #header, #layerpanel {
+  left: 36px;
+}
+</style>
+<script src="./threejs/three.min.js"></script>
+<script src="./threejs/OrbitControls.js"></script>
+<script src="./threejs/ViewHelper.js"></script>
+<script src="./Qgis2threejs.js"></script>
+</head>
+<body>
+<div id="view">
+  <div id="northarrow"></div>
+  <div id="navigation"></div>
+</div>
+
+<!-- popup -->
+<div id="popup">
+  <div id="closebtn">&times;</div>
+  <div id="popupbar"></div>
+  <div id="popupbody">
+    <div id="popupcontent"></div>
+
+    <!-- query result -->
+    <div id="queryresult">
+      <table id="qr_coords_table">
+        <caption>Ponto Selecionado <div id="zoomtopoint" class="action-zoom zoombtn"></div></caption>
+        <tr><td id="qr_coords"></td></tr>
+      </table>
+
+
+      <table id="qr_attrs_table">
+        <caption>Attributes</caption>
+      </table>
+
+      <!-- camera actions and measure tool -->
+      <div id="orbitbtn" class="action-btn action-orbit">Orbitar</div>
+      <div id="measurebtn" class="action-btn">Medir distância</div>
+    </div>
+
+    <!-- page info -->
+    <div id="pageinfo">
+
+      <div></div>
+      
+      <h1>Comandos</h1>
+      <table id="usage">
+        <tr><td colspan="2" class="star">Mouse</td></tr>
+        <tr><td>Botão esquerdo + Mover</td><td>Orbitar</td></tr>
+        <tr><td>Roda do mouse</td><td>Zoom</td></tr>
+        <tr><td>Botão direito + Mover</td><td>Panorâmica</td></tr>
+
+        <tr><td colspan="2" class="star">Teclado</td></tr>
+        <tr><td>Teclas de seta</td><td>Mover horizontalmente</td></tr>
+        <tr><td>Shift + Teclas de seta</td><td>Orbitar</td></tr>
+        <tr><td>Ctrl + Teclas de seta</td><td>Girar</td></tr>
+        <tr><td>Shift + Ctrl + Up / Down</td><td>Zoom In / Out</td></tr>
+        <tr><td>L</td><td>Alternar visibilidade do rótulo</td></tr>
+        <tr><td>R</td><td>Iniciar / Parar Órbita</td></tr>
+        <tr><td>W</td><td>Modo Wireframe</td></tr>
+        <tr><td>Shift + R</td><td>Redefinir posição da câmera</td></tr>
+        <tr><td>Shift + S</td><td>Savar Imagem</td></tr>
+      </table>
+
+      <h1>Sobre</h1>
+      <div id="about"><img src="./Qgis2threejs.png">
+        Página feita com <a href="https://www.qgis.org/">QGIS</a> e <a href="https://github.com/minorua/Qgis2threejs">Qgis2threejs</a> plugin (versão 2.9).
+        <div>Powered by <a href="https://threejs.org/">three.js</a>
+        <span id="lib_proj4js"> and <a href="https://trac.osgeo.org/proj4js/">Proj4js</a></span>.</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- progress bar -->
+<div id="progress"><div id="progressbar"></div></div>
+
+<!-- menu -->
+<div id="toolbtns">
+  <div id="layerbtn" title="Camadas"></div>
+  <div id="btnmapas" title="Baixar Mapas"></div>
+  <div id="btnrelatorio" title="Baixar Relatório"></div>
+  <div id="animbtn" class="hidden"></div>
+  <div id="infobtn" title="Comandos"></div>
+</div>
+
+<!-- header and footer -->
+<div id="header"></div>
+<div id="footer"></div>
+
+<!-- layer panel -->
+<div id="layerpanel">
+  <div id="layerlist"></div>
+</div>
+
+<!-- animation -->
+<div id="narrativebox" class="ef1">
+  <div id="narbody">
+
+  </div>
+  <div id="nextbtn"></div>
+</div>
+
+<script>
+Q3D.Config.allVisible = true;
+Q3D.Config.viewpoint = {lookAt:{x:5815030.095105743,y:7978513.606690125,z:-76.92439508366706},pos:{x:5814792.168369273,y:7976546.792543998,z:414.55686576992156}};
+Q3D.Config.localMode = true;
+
+var container = document.getElementById("view"),
+    app = Q3D.application,
+    gui = Q3D.gui;
+
+app.init(container);       // initialize viewer
+
+// load the scene
+app.loadSceneFile("./data/index/scene.js", function (scene) {
+  // scene file has been loaded
+  app.start();
+  // Adiciona o evento de clique automático após o carregamento da cena
+  setTimeout(function() {
+    var layerBtn = document.getElementById("layerbtn");
+    if (layerBtn) {
+      layerBtn.click();
+    }
+  }, 100); // Delay de 100ms para garantir que tudo esteja carregado
+
+}, function (scene) {
+  // all relevant files have been loaded
+});
+
+// Adiciona um listener para o botão de camadas
+document.addEventListener("DOMContentLoaded", function() {
+  var layerBtn = document.getElementById("layerbtn");
+  if (layerBtn) {
+    layerBtn.addEventListener("click", function() {
+      // Esta função será executada tanto no clique automático quanto no manual
+      console.log("Painel de camadas ativado");
+    });
+  }
+});
+</script>
+</body>
+</html>
